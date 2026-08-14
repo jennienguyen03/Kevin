@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Quicksand:wght@400;500;600;700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<style>
+
+/* ============================================================
+   EDIT-ME ZONE — personalize the site
+   ============================================================
+   1. In "Page 1", change "my love" to his name if you want.
+   2. In "Page 2" scrapbook: swap each placeholder-txt div for
+      <img src="your-photo.jpg"> and edit the captions array
+      near the bottom of the script.
+   3. In "Page 3" (Our Story): edit the storyChapters array near
+      the bottom of the script — swap images + rewrite the text.
+   4. In "Page 4" (finale): edit the playlist array and the
+      reasons array near the bottom of the script.
+   ============================================================ */
+
+:root{
+  --bg1: #fff0f5;
+  --bg2: #ffe1ec;
+  --bg3: #ffd6e6;
+  --pink: #ff8fb1;
+  --pink-deep: #ec5a86;
+  --pink-dark: #7a2f4a;
+  --pink-darker: #5c2038;
+  --cream: #fffaf8;
+  --gold: #ffcb69;
+  --shadow: rgba(236,90,134,0.28);
+}
+
+*{ box-sizing: border-box; }
+
+html{ scroll-behavior: smooth; scrollbar-gutter: stable; }
+
+body{
+  margin:0;
+  padding:0;
+  background: linear-gradient(180deg, var(--bg1) 0%, var(--bg2) 40%, var(--bg3) 100%);
+  color: var(--pink-dark);
+  font-family: 'Quicksand', sans-serif;
+  overflow-x: hidden;
+}
+
+/* floating hearts ambience */
+.hearts-bg{
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+.floaty{
+  position: absolute;
+  bottom: -10%;
+  font-size: 1.4rem;
+  opacity: 0.35;
+  animation: floatUp linear infinite;
+}
+@keyframes floatUp{
+  0%{ transform: translateY(0) translateX(0) rotate(0deg); opacity: 0; }
+  10%{ opacity: 0.4; }
+  90%{ opacity: 0.4; }
+  100%{ transform: translateY(-115vh) translateX(20px) rotate(25deg); opacity: 0; }
+}
+
+.page{
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 6vh 6vw;
+}
+
+/* ---------- PAGE 1 ---------- */
+#page1{ text-align: center; }
+#page1.hidden{ display: none; }
+
+.eyebrow{
+  font-family: 'Caveat', cursive;
+  font-size: clamp(1.3rem, 2.4vw, 1.9rem);
+  color: var(--pink-deep);
+  margin-bottom: 0.3rem;
+}
+
+.headline{
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 600;
+  font-size: clamp(2.3rem, 7vw, 4.4rem);
+  line-height: 1.08;
+  margin: 0 0 0.6rem 0;
+  color: var(--pink-deep);
+  text-shadow: 2px 2px 0 rgba(255,255,255,0.6);
+}
+
+.subhead{
+  font-family: 'Caveat', cursive;
+  font-weight: 700;
+  font-size: clamp(1.2rem, 2.8vw, 1.7rem);
+  color: var(--pink-dark);
+  max-width: 34ch;
+  margin: 0 0 3rem 0;
+}
+
+.question{
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 600;
+  font-size: clamp(1.3rem, 3vw, 1.9rem);
+  margin-bottom: 2.2rem;
+  color: var(--pink-darker);
+}
+
+.btn-row{
+  position: relative;
+  display: flex;
+  gap: 1.4rem;
+  align-items: center;
+  justify-content: center;
+  min-height: 90px;
+  width: 100%;
+  max-width: 520px;
+}
+
+.btn{
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 600;
+  font-size: 1.05rem;
+  padding: 0.9rem 2.2rem;
+  border-radius: 999px;
+  border: none;
+  cursor: pointer;
+  letter-spacing: 0.01em;
+}
+
+.btn-yes{
+  background: linear-gradient(135deg, var(--pink), var(--pink-deep));
+  color: #fff;
+  box-shadow: 0 10px 26px -6px var(--shadow);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.btn-yes:hover{
+  transform: translateY(-2px) scale(1.05);
+  box-shadow: 0 14px 30px -6px var(--shadow);
+}
+
+.btn-no{
+  background: #fff;
+  color: var(--pink-deep);
+  border: 2px solid var(--pink);
+  position: relative;
+  transition: transform 0.18s ease-out, left 0.18s ease-out, top 0.18s ease-out;
+}
+
+.dodge-note{
+  margin-top: 1.8rem;
+  font-family: 'Caveat', cursive;
+  font-size: 1.35rem;
+  color: var(--pink-deep);
+  min-height: 1.6rem;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.dodge-note.show{ opacity: 1; }
+
+.scroll-hint{
+  margin-top: 2.6rem;
+  font-family: 'Caveat', cursive;
+  font-size: 1.1rem;
+  color: var(--pink-dark);
+  opacity: 0.7;
+}
+
+/* confetti hearts */
+.confetti-piece{
+  position: fixed;
+  top: -20px;
+  z-index: 5;
+  pointer-events: none;
+  font-size: 1.5rem;
+  animation: fall linear forwards;
+}
+@keyframes fall{
+  to{ transform: translateY(105vh) rotate(360deg); opacity: 0.9; }
+}
+
+/* ---------- REST CONTENT WRAPPER ---------- */
+#restContent{ display: none; }
+
+/* ---------- PAGE 2 : scrapbook ---------- */
+#page2{ padding-top: 8vh; padding-bottom: 4vh; }
+
+.page-inner{
+  width: 100%;
+  max-width: 1100px;
+  text-align: center;
+}
+
+.p-eyebrow{
+  font-family: 'Caveat', cursive;
+  font-weight: 700;
+  font-size: 1.6rem;
+  color: var(--pink-deep);
+}
+
+.p-headline{
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 600;
+  font-size: clamp(2rem, 5vw, 3.1rem);
+  margin: 0.2rem 0 3rem 0;
+  color: var(--pink-darker);
+}
+
+.scrapbook{
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 1.6rem 1.2rem;
+}
+@media (max-width: 900px){ .scrapbook{ grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 560px){ .scrapbook{ grid-template-columns: repeat(2, 1fr); } }
+
+.polaroid{
+  background: var(--cream);
+  padding: 10px 10px 22px 10px;
+  border-radius: 10px;
+  box-shadow: 0 14px 26px -10px var(--shadow);
+  transform: rotate(var(--r, -3deg));
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  position: relative;
+}
+.polaroid::before{
+  content: '';
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-3deg);
+  width: 46px;
+  height: 18px;
+  background: rgba(255,203,105,0.65);
+  border: 1px solid rgba(255,255,255,0.4);
+}
+.polaroid:hover{
+  transform: rotate(0deg) scale(1.06);
+  box-shadow: 0 20px 36px -10px var(--shadow);
+  z-index: 2;
+}
+.polaroid:nth-child(5n+1){ --r: -4deg; }
+.polaroid:nth-child(5n+2){ --r: 3deg; }
+.polaroid:nth-child(5n+3){ --r: -2deg; }
+.polaroid:nth-child(5n+4){ --r: 4deg; }
+.polaroid:nth-child(5n+5){ --r: -3deg; }
+
+.polaroid .frame{
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 6px;
+  overflow: hidden;
+  background: linear-gradient(135deg, #ffd6e6, #ffb3ce);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.polaroid .frame img{ width: 100%; height: 100%; object-fit: cover; display:block; }
+.polaroid .placeholder-txt{
+  font-family: 'Quicksand', sans-serif;
+  font-size: 0.68rem;
+  color: rgba(122,47,74,0.55);
+  text-align: center;
+  padding: 0 8px;
+}
+.polaroid .cap{
+  font-family: 'Caveat', cursive;
+  font-weight: 700;
+  font-size: 1.15rem;
+  color: var(--pink-dark);
+  margin-top: 10px;
+  line-height: 1.1;
+}
+
+.next-arrow{
+  margin-top: 3.4rem;
+  font-family: 'Caveat', cursive;
+  font-size: 1.3rem;
+  color: var(--pink-deep);
+  cursor: pointer;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  background: none;
+  border: none;
+}
+.next-arrow .arrow-ic{
+  font-size: 1.6rem;
+  animation: bounce 1.6s ease-in-out infinite;
+}
+@keyframes bounce{
+  0%,100%{ transform: translateY(0); }
+  50%{ transform: translateY(8px); }
+}
+
+/* ---------- PAGE 3 : Our Story (scrollable picture book) ---------- */
+#page3{
+  padding-top: 6vh;
+  padding-bottom: 6vh;
+  flex-direction: column;
+  min-height: auto;
+}
+.story-inner{ width: 100%; max-width: 900px; }
+
+.story-chapter{
+  display: flex;
+  align-items: center;
+  gap: 3rem;
+  margin: 6vh 0;
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+.story-chapter.in-view{ opacity: 1; transform: translateY(0); }
+.story-chapter:nth-child(even){ flex-direction: row-reverse; }
+
+@media (max-width: 720px){
+  .story-chapter, .story-chapter:nth-child(even){
+    flex-direction: column;
+    gap: 1.4rem;
+  }
+}
+
+.story-photo{
+  flex: 0 0 42%;
+  aspect-ratio: 4/5;
+  border-radius: 18px;
+  overflow: hidden;
+  background: linear-gradient(135deg, #ffd6e6, #ffb3ce);
+  box-shadow: 0 18px 34px -12px var(--shadow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+@media (max-width: 720px){ .story-photo{ flex: 0 0 auto; width: 80%; max-width: 320px; } }
+.story-photo img{ width: 100%; height: 100%; object-fit: cover; }
+.story-photo .placeholder-txt{
+  font-size: 0.72rem;
+  color: rgba(122,47,74,0.5);
+  text-align: center;
+  padding: 0 12px;
+}
+
+.story-text{ flex: 1; text-align: left; }
+.story-chapter-num{
+  font-family: 'Caveat', cursive;
+  font-weight: 700;
+  color: var(--pink-deep);
+  font-size: 1.3rem;
+}
+.story-title{
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 600;
+  font-size: clamp(1.4rem, 3vw, 1.9rem);
+  color: var(--pink-darker);
+  margin: 0.2rem 0 0.7rem 0;
+}
+.story-body{
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--pink-dark);
+}
+
+/* ---------- PAGE 4 : finale ---------- */
+#page4{ padding-top: 6vh; padding-bottom: 10vh; }
+
+.finale-grid{
+  display: flex;
+  gap: 2.4rem;
+  width: 100%;
+  max-width: 950px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.finale-card{
+  background: var(--cream);
+  border-radius: 20px;
+  padding: 2rem 1.8rem;
+  box-shadow: 0 16px 30px -12px var(--shadow);
+  flex: 1 1 380px;
+  max-width: 440px;
+  text-align: left;
+}
+.finale-card h3{
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 600;
+  font-size: 1.35rem;
+  color: var(--pink-deep);
+  margin: 0 0 1.1rem 0;
+  text-align: center;
+}
+
+.playlist-item{
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.65rem 0;
+  border-bottom: 1px dashed rgba(236,90,134,0.25);
+}
+.playlist-item:last-child{ border-bottom: none; }
+.playlist-note{ font-size: 1.2rem; }
+.playlist-song{ font-weight: 600; font-size: 0.95rem; color: var(--pink-darker); }
+.playlist-artist{ font-size: 0.82rem; color: var(--pink-dark); opacity: 0.75; }
+
+.reasons-list{ list-style: none; margin: 0; padding: 0; }
+.reasons-list li{
+  display: flex;
+  gap: 0.6rem;
+  padding: 0.55rem 0;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  border-bottom: 1px dashed rgba(236,90,134,0.25);
+}
+.reasons-list li:last-child{ border-bottom: none; }
+.reasons-list .heart-ic{ flex-shrink: 0; }
+
+.closing{
+  margin-top: 3.6rem;
+  text-align: center;
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 600;
+  font-size: 1.4rem;
+  color: var(--pink-deep);
+}
+.closing span{
+  display: block;
+  font-family: 'Caveat', cursive;
+  font-weight: 700;
+  font-size: 1.9rem;
+  color: var(--pink-darker);
+  margin-top: 0.6rem;
+}
+
+@media (prefers-reduced-motion: reduce){
+  *{ animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="hearts-bg" id="heartsBg"></div>
+
+<!-- ============= PAGE 1 ============= -->
+<section class="page" id="page1">
+  <div class="eyebrow">a little something for you 💕</div>
+  <h1 class="headline">Happy Birthday, my love</h1>
+  <p class="subhead">before your gift... one very important question</p>
+
+  <p class="question">Do you love me?</p>
+
+  <div class="btn-row" id="btnRow">
+    <button class="btn btn-yes" id="yesBtn">Yes, obviously 💗</button>
+    <button class="btn btn-no" id="noBtn">No</button>
+  </div>
+
+  <div class="dodge-note" id="dodgeNote"></div>
+  <div class="scroll-hint">psst — Looks like that "No" is running away ~ ✨</div>
+</section>
+
+<div id="restContent">
+
+  <!-- ============= PAGE 2 : scrapbook ============= -->
+  <section class="page" id="page2">
+    <div class="page-inner">
+      <div class="p-eyebrow">knew it 🥹</div>
+      <h2 class="p-headline">Our Memories</h2>
+      <div class="scrapbook" id="scrapbook"></div>
+      <button class="next-arrow" onclick="document.getElementById('page3').scrollIntoView({behavior:'smooth'})">
+        keep scrolling 
+        <span class="arrow-ic">↓</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ============= PAGE 3 : Our Story ============= -->
+  <section class="page" id="page3">
+    <div class="story-inner">
+      <div class="page-inner" style="margin-bottom: 2rem;">
+        <div class="p-eyebrow">flip through</div>
+        <h2 class="p-headline" style="margin-bottom: 0.5rem;">Our Story</h2>
+      </div>
+      <div id="storyContainer"></div>
+    </div>
+  </section>
+
+  <!-- ============= PAGE 4 : finale ============= -->
+  <section class="page" id="page4">
+    <div class="page-inner">
+      <div class="p-eyebrow">for you</div>
+      <h2 class="p-headline">Happy Birthday baby &amp; I love you </h2>
+
+      <video src="video/video2.mp4" controls style="width:100%; max-width:500px; border-radius:20px; margin-top:2.5rem; margin-bottom:2.5rem; box-shadow:0 16px 30px -12px var(--shadow);"></video>
+
+      <p class="closing">
+        Here's to another year of us.
+        <span>And many more to come. Happy birthday. 🎂</span>
+
+      </p>
+    </div>
+  </section>
+
+</div>
+
+<script>
+// ---------- floating hearts background ----------
+const heartsBg = document.getElementById('heartsBg');
+const heartEmojis = ['💗','💕','💖','✨'];
+for(let i=0;i<18;i++){
+  const h = document.createElement('div');
+  h.className = 'floaty';
+  h.textContent = heartEmojis[Math.floor(Math.random()*heartEmojis.length)];
+  h.style.left = Math.random()*100 + 'vw';
+  h.style.animationDuration = (10 + Math.random()*10) + 's';
+  h.style.animationDelay = (Math.random()*10) + 's';
+  heartsBg.appendChild(h);
+}
+
+// ---------- Page 1: dodging No button ----------
+const noBtn = document.getElementById('noBtn');
+const yesBtn = document.getElementById('yesBtn');
+const dodgeNote = document.getElementById('dodgeNote');
+const page1 = document.getElementById('page1');
+const restContent = document.getElementById('restContent');
+
+const dodgeLines = [
+  "nice try",
+  "not happening",
+  "you can't catch me",
+  "wrong answer, try again",
+  "nope!",
+  "the only button is yes",
+  "keep trying, love",
+  "not today"
+];
+let dodgeCount = 0;
+
+function moveNoButton(){
+  dodgeCount++;
+  const margin = 60;
+  const maxX = window.innerWidth - margin * 2;
+  const maxY = window.innerHeight - margin * 2;
+  const x = Math.random() * maxX - maxX/2;
+  const y = Math.random() * maxY - maxY/2;
+
+  noBtn.style.position = 'fixed';
+  noBtn.style.left = `calc(50% + ${x}px)`;
+  noBtn.style.top = `calc(50% + ${y}px)`;
+  noBtn.style.transform = 'translate(-50%, -50%)';
+
+  dodgeNote.textContent = dodgeLines[Math.min(dodgeCount-1, dodgeLines.length-1)];
+  dodgeNote.classList.add('show');
+}
+
+noBtn.addEventListener('mouseenter', moveNoButton);
+noBtn.addEventListener('touchstart', function(e){ e.preventDefault(); moveNoButton(); }, {passive:false});
+noBtn.addEventListener('click', function(e){ e.preventDefault(); moveNoButton(); });
+
+function launchConfetti(){
+  const emojis = ['💗','🎉','💕','✨','🎂'];
+  for(let i=0; i<40; i++){
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    piece.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+    piece.style.left = Math.random()*100 + 'vw';
+    piece.style.animationDuration = (2.5 + Math.random()*2) + 's';
+    piece.style.animationDelay = (Math.random()*0.6) + 's';
+    document.body.appendChild(piece);
+    setTimeout(()=> piece.remove(), 5000);
+  }
+}
+
+yesBtn.addEventListener('click', function(){
+  document.getElementById('bgMusic').play();
+  launchConfetti();
+  setTimeout(()=>{
+    page1.classList.add('hidden');
+    restContent.style.display = 'block';
+    window.scrollTo({top:0, behavior:'smooth'});
+  }, 500);
+});
+
+// ---------- Page 2: scrapbook ----------
+// EDIT HERE: put your photo's filename next to each caption.
+// Files should live in a "photos" folder next to this index.html file,
+// e.g. photos/photo1.jpg — leave img as "" to keep the placeholder box.
+const photos = [
+  { img: "photos/firstmet.PNG", cap: "the day we met" },
+  { img: "photos/valentine.jpeg", cap: "our first valentine" },
+  { img: "photos/FIRSTDATE.png", cap: "our first photobooth" },
+  { img: "photos/cute.jpeg", cap: "you, being cute" },
+  { img: "photos/uscute.JPG", cap: "us, being us" },
+  { img: "photos/randomday.jpeg", cap: "a random day" },
+  { img: "photos/vietnam.jpg", cap: "our vietnam trip" },
+  { img: "photos/goodday.JPG", cap: "a good day" },
+  { img: "photos/member.JPG", cap: "a day to remember" },
+  { img: "photos/favperson.JPG", cap: "still my favorite person" }
+];
+
+const scrapbook = document.getElementById('scrapbook');
+photos.forEach((p, i) => {
+  const card = document.createElement('div');
+  card.className = 'polaroid';
+  const frameContent = p.img
+    ? `<img src="${p.img}" alt="${p.cap}">`
+    : `<div class="placeholder-txt">photo ${i+1}<br>add a filename in the photos array</div>`;
+  card.innerHTML = `
+    <div class="frame">${frameContent}</div>
+    <div class="cap">${p.cap}</div>
+  `;
+  scrapbook.appendChild(card);
+});
+
+// ---------- Page 3: Our Story (scroll picture book) ----------
+// EDIT HERE: same idea as the scrapbook — add a filename per chapter.
+// Leave img as "" to keep the placeholder box.
+const storyChapters = [
+  { img: "photos/FIRSTDATE.PNG", title: "HPD BABY!!!", text: "My Baby, How do i even begin... Happy birthday to my boyfriend, my bestfriend and the love of my life. Thank you for always been the best i could ever ask for in this world. Today is all about you, and i hope you know how loved and appricated you are. Thank you for being a big part of my life. " },
+  { img: "photos/yay.png", title: "My wish", text: "Thank you for staying by my side, fighting for us, make me feel safe and special, you are my person, my everything and my treasure. I wish you a healthy and long life - because you're absolutely NOT allowed to die before me. who else am i supposed to annoy for the rest of my life? 😭 i wish you happiness, success, and lots and lots of money, because apparently our future plans require an unreasonable amount of funding. 💸 i hope you become ridiculously successful so we can fund all our dream cars, buy things we definitely don't need, and look at our bank accounts afterwards like, “yeah… probably worth it.” 😂 most importantly, i wish you a life full of good health, good people, good memories, and everything you've ever worked for." },
+  { img: "photos/favperson.JPG", title: "Forgive me 🥹", text: "im sorry for the times I didn't understand you, for the times I could have loved you better, and for the moments where I made things harder than they needed to be. I can't change the past, but I can learn from it. I hope one day you can look back at everything we've been through and still remember all the love, laughter, and beautiful moments we shared. Thank you for loving me, for being patient with me, and for staying through the difficult moments. I'm truly sorry for the ways I've hurt you. and i realised , that was the most heart broken thing i ever went through seeing your hurt, i'm sorry, my baby. please forgive me. you deserve everything in this world ♡" },
+  { img: "photos/love.png", title: "I LOVE YOU !!", text: "if there is one thing i want you to remember from all of this, it's that i will always choose to fight for us. Through the good days and the difficult ones, i want to keep learning, growing, and finding our way back to each other. and if somehow there's another universe out there, another life where our paths could have been different , i would still find you. Because in every universe, i think it will always be you. Happy birthday baby and i love you ♡" }
+];
+
+const storyContainer = document.getElementById('storyContainer');
+storyChapters.forEach((ch, i) => {
+  const block = document.createElement('div');
+  block.className = 'story-chapter';
+  const photoContent = ch.img
+    ? `<img src="${ch.img}" alt="${ch.title}" style="width:100%;height:100%;object-fit:cover;">`
+    : `<div class="placeholder-txt">chapter ${i+1} photo<br>add a filename in the storyChapters array</div>`;
+  block.innerHTML = `
+    <div class="story-photo">${photoContent}</div>
+    <div class="story-text">
+      <div class="story-chapter-num">chapter ${i+1}</div>
+      <div class="story-title">${ch.title}</div>
+      <div class="story-body">${ch.text}</div>
+    </div>
+  `;
+  storyContainer.appendChild(block);
+});
+
+// scroll reveal for story chapters
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if(entry.isIntersecting){
+      entry.target.classList.add('in-view');
+    }
+  });
+}, { threshold: 0.2 });
+document.querySelectorAll('.story-chapter').forEach(el => observer.observe(el));
+
+// ---------- Page 4: playlist + reasons ----------
+const playlist = [
+  { song: "Blue", artist: "Yung Kai — a song that reminds me of us" },
+  { song: "Say you wont let go", artist: "James Arthur — A song that remind me of you" },
+  { song: "Bye", artist: "Altare — your favorite" },
+  { song: "A thousand Years", artist: "James Aurthur — A song i want to have as a our wedding video" }
+];
+const playlistContainer = document.getElementById('playlistContainer');
+playlist.forEach(p => {
+  const row = document.createElement('div');
+  row.className = 'playlist-item';
+  row.innerHTML = `
+    <span class="playlist-note">🎵</span>
+    <div>
+      <div class="playlist-song">${p.song}</div>
+      <div class="playlist-artist">${p.artist}</div>
+    </div>
+  `;
+  playlistContainer.appendChild(row);
+});
+
+const reasons = [
+  "the way you laugh at your own jokes before you finish them",
+  "how safe I feel when I'm with you",
+  "you always know how to make a bad day better",
+  "the way you care about the people you love",
+  "you make even the boring days fun",
+  "[add your own reason here]",
+  "[add your own reason here]",
+  "[add your own reason here]"
+];
+const reasonsContainer = document.getElementById('reasonsContainer');
+reasons.forEach(r => {
+  const li = document.createElement('li');
+  li.innerHTML = `<span class="heart-ic">💗</span><span>${r}</span>`;
+  reasonsContainer.appendChild(li);
+});
+</script>
+
+<audio id="bgMusic" src="audio/blue.mp3" loop></audio>
+</body>
+</html>
